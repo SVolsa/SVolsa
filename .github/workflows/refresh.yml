@@ -1,0 +1,43 @@
+# [INPUT]: 默认分支、手动触发或定时触发、GitHub Actions 临时令牌
+# [OUTPUT]: 提交有实际变化的深色和浅色主页 SVG
+# [POS]: 调用根目录 refresh.py 同步主页图片
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+name: Refresh profile card
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh.yml'
+      - 'refresh.py'
+      - 'portrait.txt'
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile-card
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Render both themes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 refresh.py
+      - name: Commit changes
+        run: |
+          git add profile-light.svg profile-dark.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh public GitHub stats'
+          git push

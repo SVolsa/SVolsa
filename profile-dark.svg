@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="312" viewBox="0 0 640 312" role="img" aria-labelledby="title description">
+  <title id="title">Volsa (@SVolsa)</title>
+  <desc id="description">ASCII portrait of Volsa's GitHub avatar. love u forever. GitHub account age 233d, 2 public repositories, 1 stars received, 15 indexed public commits, 1 followers.</desc>
+  <rect x="0.5" y="0.5" width="639" height="311" rx="15" fill="#171522" stroke="#343046"/>
+  <g fill="#c9b7e5" font-family="Consolas, 'Liberation Mono', monospace" font-size="9.5" xml:space="preserve" style="white-space: pre" aria-hidden="true">
+    <text x="27" y="50"></text>
+    <text x="27" y="60">                .,;;;:..</text>
+    <text x="27" y="70">             .:;iii;ii;;;,</text>
+    <text x="27" y="80">           .:iii;;;;;iiiiii.</text>
+    <text x="27" y="90">          .irii;;;;;;;iiiiii.</text>
+    <text x="27" y="100">          :rii;;;i;ii;ii;iii:  ,.</text>
+    <text x="27" y="110">          iri;iii;;:iii;i;ri;  ;,</text>
+    <text x="27" y="120">          ririir:;i;,;rriirii, .</text>
+    <text x="27" y="130">         .i;rrr: :ii;.;XXrrii. :</text>
+    <text x="27" y="140">         rAsrrsA2s:;;i52Xsi2Xr.:</text>
+    <text x="27" y="150">         s#X:r:iX; ...ii:si5Gi.:</text>
+    <text x="27" y="160">         X3.,;X:...,:, .As.rs..:</text>
+    <text x="27" y="170">         .r. ,sr:.,;;irs;  rr .:</text>
+    <text x="27" y="180">         irrhG3;;iAAXA2:.  iX.,:</text>
+    <text x="27" y="190">     :XMG9HMA;iAsii2r,r,r5rrX,.,</text>
+    <text x="27" y="200">,i2H#&amp;@@@@&amp;Xr;s3s;sr;:.X9@&amp;5Xr:</text>
+    <text x="27" y="210">2AA222555A, ,r;,r5SM32MBB9SGSGG;</text>
+    <text x="27" y="220">.       .;XAirs3G&amp;&amp;&amp;BBBB9#SBBB&amp;G.</text>
+    <text x="27" y="230">;rA53hGS9&amp;@9A5#B&amp;B99999##9BBBB9&amp;X</text>
+    <text x="27" y="240"> .:A9@@@&amp;B9hsG99B9BB999##9BBBB9&amp;G</text>
+    <text x="27" y="250">    .iAM#&amp;H2#S&amp;BB999BB99BBBB&amp;B9BBr,,.</text>
+    <text x="27" y="260">        3@SB&amp;99BBB9999999BBB&amp;BBB&amp;H.,</text>
+    <text x="27" y="270">        M@&amp;B9B999BB99999BBBB&amp;BBBBB,</text>
+  </g>
+  <g font-family="Consolas, 'Liberation Mono', monospace">
+    <text x="274" y="54" fill="#eeeaf8" font-size="25" font-weight="700">Volsa<tspan fill="#c4a8f6">@</tspan>github</text>
+    <line x1="274" x2="610" y1="70" y2="70" stroke="#343046"/>
+    <text x="274" y="99" fill="#c4a8f6" font-size="14">Bio</text>
+    <text x="382" y="99" fill="#eeeaf8" font-size="14">love u forever</text>
+    <text x="274" y="125" fill="#84d8c8" font-size="14">Web</text>
+    <text x="382" y="125" fill="#eeeaf8" font-size="14">volsa.dev</text>
+    <text x="274" y="151" fill="#eeb886" font-size="14">Uptime</text>
+    <text x="382" y="151" fill="#eeeaf8" font-size="14">233d on GitHub</text>
+    <text x="274" y="193" fill="#b7afc8" font-size="14">Public GitHub stats</text>
+    <line x1="274" x2="610" y1="206" y2="206" stroke="#343046"/>
+    <g font-size="12">
+      <text x="274" y="232" fill="#c4a8f6">Repos</text>
+      <text x="361" y="232" fill="#eeb886">Stars</text>
+      <text x="445" y="232" fill="#84d8c8">Commits*</text>
+      <text x="539" y="232" fill="#c4a8f6">Followers</text>
+    </g>
+    <g fill="#eeeaf8" font-size="16" font-weight="700">
+      <text x="274" y="257">2</text>
+      <text x="361" y="257">1</text>
+      <text x="445" y="257">15</text>
+      <text x="539" y="257">1</text>
+    </g>
+    <text x="274" y="282" fill="#b7afc8" font-size="10">* Public commits indexed by GitHub Search</text>
+  </g>
+</svg>
