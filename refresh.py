@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime, timezone
 from html import escape
+from itertools import groupby
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -16,9 +17,11 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 LOGIN = "SVolsa"
 API = "https://api.github.com"
+PORTRAIT_COLOR_KEYS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-"
+PORTRAIT_INK = ".,:;+=*#%@"
 THEMES = {
-    "light": ("#fcfcff", "#e7e5f0", "#262336", "#625c72", "#6745a4", "#176b65", "#8b4b23", "#544570"),
-    "dark": ("#171522", "#343046", "#eeeaf8", "#b7afc8", "#c4a8f6", "#84d8c8", "#eeb886", "#c9b7e5"),
+    "light": ("#f6f8fa", "#24292f", "#57606a", "#953800", "#0969da", "#116329"),
+    "dark": ("#161b22", "#c9d1d9", "#8b949e", "#ffa657", "#a5d6ff", "#7ee787"),
 }
 
 
@@ -59,45 +62,73 @@ def profile_values():
     return days, user["public_repos"], stars, commits["total_count"], user["followers"]
 
 
+def render_portrait(portrait, theme):
+    palette_line, *portrait_rows = portrait.splitlines()
+    scale, offset = (0.86, 32) if theme == "dark" else (0.72, 12)
+    palette = []
+    for color in palette_line.split():
+        channels = (int(color[index:index + 2], 16) for index in (0, 2, 4))
+        palette.append("#" + "".join(f"{round(channel * scale + offset):02x}" for channel in channels))
+
+    drawing = []
+    for index, row in enumerate(portrait_rows):
+        glyphs, colors = row.split("|")
+        if theme == "light":
+            glyphs = glyphs.translate(str.maketrans(PORTRAIT_INK, PORTRAIT_INK[::-1]))
+        column = 0
+        y = 34 + index * 12.8
+        cells = []
+        runs = []
+        for color, matched in groupby(zip(glyphs, colors, strict=True), key=lambda cell: cell[1]):
+            glyph_run = "".join(glyph for glyph, _ in matched)
+            x = 19 + column * 6.9
+            width = len(glyph_run) * 6.9
+            column += len(glyph_run)
+            if color != " ":
+                fill = palette[PORTRAIT_COLOR_KEYS.index(color)]
+                cells.append(f'<path fill="{fill}" d="M{x:g} {y - 10:g}h{width:g}v12.8h-{width:g}z"/>')
+                runs.append(f'<tspan x="{x:g}" fill="{fill}">{escape(glyph_run)}</tspan>')
+        opacity = 0.56 if theme == "dark" else 0.25
+        drawing.append(f'    <g fill-opacity="{opacity}">{"".join(cells)}</g>')
+        drawing.append(f'    <text y="{y:g}">{"".join(runs)}</text>')
+    return "\n".join(drawing)
+
+
 def render(portrait, stats, theme):
-    background, border, ink, muted, lilac, teal, amber, art = THEMES[theme]
+    background, ink, muted, amber, blue, green = THEMES[theme]
     days, repos, stars, commits, followers = stats
     fields = (
-        ("Name", "Volsa", lilac),
-        ("Bio", "love u forever", lilac),
-        ("Web", "volsa.dev", teal),
+        ("Name", "Volsa", amber),
+        ("Bio", "love u forever", amber),
+        ("Web", "volsa.dev", green),
         ("Uptime", f"{days:,}d on GitHub", amber),
-        ("Repos", f"{repos:,}", lilac),
-        ("Stars", f"{stars:,}", amber),
-        ("Commits*", f"{commits:,}", teal),
-        ("Followers", f"{followers:,}", lilac),
+        ("Repos", f"{repos:,}", blue),
+        ("Stars", f"{stars:,}", blue),
+        ("Commits*", f"{commits:,}", blue),
+        ("Followers", f"{followers:,}", blue),
     )
     field_rows = []
     for index, (label, value, color) in enumerate(fields):
-        y = 88 + index * 19 + (22 if index >= 4 else 0)
-        leader = " " + "." * (14 - len(label)) + " "
+        y = 102 + index * 34 + (44 if index >= 4 else 0)
+        leader = "&#160;" + "." * (21 - len(label)) + "&#160;"
         field_rows.append(
-            f'    <text x="245" y="{y}"><tspan fill="{color}">{label}</tspan>'
+            f'    <text x="482" y="{y}"><tspan fill="{color}">{label}</tspan>'
             f'<tspan fill="{muted}">{leader}</tspan>{escape(value)}</text>'
         )
     output = "\n".join(field_rows)
-    drawing = "\n".join(
-        f'    <text x="20" y="{29 + index * 8.6:g}">{escape(row).replace(" ", "&#160;")}</text>'
-        for index, row in enumerate(portrait.splitlines())
-    )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="574" height="295" viewBox="0 0 574 295" role="img" aria-labelledby="title description">
+    drawing = render_portrait(portrait, theme)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="985" height="507" viewBox="0 0 985 507" role="img" aria-labelledby="title description">
   <title id="title">Volsa (@SVolsa)</title>
   <desc id="description">ASCII portrait of Volsa's GitHub avatar. love u forever. Account age: {days:,}d. Public repositories: {repos:,}. Stars received: {stars:,}. Indexed public commits: {commits:,}. Followers: {followers:,}.</desc>
-  <rect x="0.5" y="0.5" width="573" height="294" fill="{background}" stroke="{border}"/>
-  <g fill="{art}" font-family="Consolas, 'Liberation Mono', monospace" font-size="8.2" xml:space="preserve" style="white-space: pre" aria-hidden="true">
+  <rect width="985" height="507" rx="12" fill="{background}"/>
+  <g font-family="Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="700" xml:space="preserve" aria-hidden="true">
 {drawing}
   </g>
-  <g fill="{ink}" font-family="Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve" style="white-space: pre">
-    <text x="245" y="43" font-size="15"><tspan fill="{teal}" font-weight="700">volsa@github</tspan><tspan fill="{muted}">:</tspan><tspan fill="{lilac}">~</tspan><tspan fill="{muted}">$ </tspan>profile</text>
-    <text x="245" y="65" fill="{muted}">--------------------------------------</text>
-    <text x="245" y="164" fill="{muted}">-- Public GitHub stats ---------------</text>
+  <g fill="{ink}" font-family="Consolas, 'Liberation Mono', monospace" font-size="19">
+    <text x="482" y="53" fill="{green}" font-weight="700">volsa@github<tspan fill="{muted}"> ---------------------------</tspan></text>
+    <text x="482" y="240" fill="{muted}">-- Public GitHub stats -----------------</text>
 {output}
-    <text x="245" y="271" fill="{muted}" font-size="10">* Public commits indexed by GitHub Search</text>
+    <text x="482" y="466" fill="{muted}" font-size="14">* Public commits indexed by GitHub Search</text>
   </g>
 </svg>
 '''
@@ -108,7 +139,7 @@ def main():
     stats = profile_values()
     images = {name: render(portrait, stats, name) for name in THEMES}
     for name, svg in images.items():
-        (ROOT / f"terminal-{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
+        (ROOT / f"volsa-fetch-{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
