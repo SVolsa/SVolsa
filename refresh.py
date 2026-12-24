@@ -108,7 +108,7 @@ def main():
     stats = profile_values()
     images = {name: render(portrait, stats, name) for name in THEMES}
     for name, svg in images.items():
-        (ROOT / f"profile-{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
+        (ROOT / f"terminal-{name}.svg").write_text(svg, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
