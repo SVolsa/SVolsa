@@ -22,13 +22,13 @@ THEMES = {
 }
 
 
-def github(path):
+def github(path, *, authenticated=True):
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "SVolsa-profile",
         "X-GitHub-Api-Version": "2022-11-28",
     }
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") if authenticated else None
     if token:
         headers["Authorization"] = f"Bearer {token}"
     with urlopen(Request(f"{API}{path}", headers=headers), timeout=25) as response:
@@ -47,7 +47,10 @@ def profile_values():
         page += 1
 
     query = urlencode({"q": f"author:{LOGIN} is:public", "per_page": 1})
-    commits, _ = github(f"/search/commits?{query}")
+    commit_search = f"/search/commits?{query}"
+    commits, _ = github(commit_search)
+    if commits["incomplete_results"] and os.environ.get("GITHUB_TOKEN"):
+        commits, _ = github(commit_search, authenticated=False)
     if commits["incomplete_results"]:
         raise RuntimeError("GitHub returned an incomplete public commit count")
 
