@@ -62,41 +62,42 @@ def profile_values():
 def render(portrait, stats, theme):
     background, border, ink, muted, lilac, teal, amber, art = THEMES[theme]
     days, repos, stars, commits, followers = stats
+    fields = (
+        ("Name", "Volsa", lilac),
+        ("Bio", "love u forever", lilac),
+        ("Web", "volsa.dev", teal),
+        ("Uptime", f"{days:,}d on GitHub", amber),
+        ("Repos", f"{repos:,}", lilac),
+        ("Stars", f"{stars:,}", amber),
+        ("Commits*", f"{commits:,}", teal),
+        ("Followers", f"{followers:,}", lilac),
+    )
+    field_rows = []
+    for index, (label, value, color) in enumerate(fields):
+        y = 88 + index * 19 + (22 if index >= 4 else 0)
+        leader = " " + "." * (14 - len(label)) + " "
+        field_rows.append(
+            f'    <text x="245" y="{y}"><tspan fill="{color}">{label}</tspan>'
+            f'<tspan fill="{muted}">{leader}</tspan>{escape(value)}</text>'
+        )
+    output = "\n".join(field_rows)
     drawing = "\n".join(
-        f'    <text x="27" y="{50 + index * 10}">{escape(row)}</text>'
+        f'    <text x="20" y="{29 + index * 8.6:g}">{escape(row).replace(" ", "&#160;")}</text>'
         for index, row in enumerate(portrait.splitlines())
     )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="640" height="312" viewBox="0 0 640 312" role="img" aria-labelledby="title description">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="574" height="295" viewBox="0 0 574 295" role="img" aria-labelledby="title description">
   <title id="title">Volsa (@SVolsa)</title>
-  <desc id="description">ASCII portrait of Volsa's GitHub avatar. love u forever. GitHub account age {days:,}d, {repos:,} public repositories, {stars:,} stars received, {commits:,} indexed public commits, {followers:,} followers.</desc>
-  <rect x="0.5" y="0.5" width="639" height="311" rx="15" fill="{background}" stroke="{border}"/>
-  <g fill="{art}" font-family="Consolas, 'Liberation Mono', monospace" font-size="9.5" xml:space="preserve" style="white-space: pre" aria-hidden="true">
+  <desc id="description">ASCII portrait of Volsa's GitHub avatar. love u forever. Account age: {days:,}d. Public repositories: {repos:,}. Stars received: {stars:,}. Indexed public commits: {commits:,}. Followers: {followers:,}.</desc>
+  <rect x="0.5" y="0.5" width="573" height="294" fill="{background}" stroke="{border}"/>
+  <g fill="{art}" font-family="Consolas, 'Liberation Mono', monospace" font-size="8.2" xml:space="preserve" style="white-space: pre" aria-hidden="true">
 {drawing}
   </g>
-  <g font-family="Consolas, 'Liberation Mono', monospace">
-    <text x="274" y="54" fill="{ink}" font-size="25" font-weight="700">Volsa<tspan fill="{lilac}">@</tspan>github</text>
-    <line x1="274" x2="610" y1="70" y2="70" stroke="{border}"/>
-    <text x="274" y="99" fill="{lilac}" font-size="14">Bio</text>
-    <text x="382" y="99" fill="{ink}" font-size="14">love u forever</text>
-    <text x="274" y="125" fill="{teal}" font-size="14">Web</text>
-    <text x="382" y="125" fill="{ink}" font-size="14">volsa.dev</text>
-    <text x="274" y="151" fill="{amber}" font-size="14">Uptime</text>
-    <text x="382" y="151" fill="{ink}" font-size="14">{days:,}d on GitHub</text>
-    <text x="274" y="193" fill="{muted}" font-size="14">Public GitHub stats</text>
-    <line x1="274" x2="610" y1="206" y2="206" stroke="{border}"/>
-    <g font-size="12">
-      <text x="274" y="232" fill="{lilac}">Repos</text>
-      <text x="361" y="232" fill="{amber}">Stars</text>
-      <text x="445" y="232" fill="{teal}">Commits*</text>
-      <text x="539" y="232" fill="{lilac}">Followers</text>
-    </g>
-    <g fill="{ink}" font-size="16" font-weight="700">
-      <text x="274" y="257">{repos:,}</text>
-      <text x="361" y="257">{stars:,}</text>
-      <text x="445" y="257">{commits:,}</text>
-      <text x="539" y="257">{followers:,}</text>
-    </g>
-    <text x="274" y="282" fill="{muted}" font-size="10">* Public commits indexed by GitHub Search</text>
+  <g fill="{ink}" font-family="Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve" style="white-space: pre">
+    <text x="245" y="43" font-size="15"><tspan fill="{teal}" font-weight="700">volsa@github</tspan><tspan fill="{muted}">:</tspan><tspan fill="{lilac}">~</tspan><tspan fill="{muted}">$ </tspan>profile</text>
+    <text x="245" y="65" fill="{muted}">--------------------------------------</text>
+    <text x="245" y="164" fill="{muted}">-- Public GitHub stats ---------------</text>
+{output}
+    <text x="245" y="271" fill="{muted}" font-size="10">* Public commits indexed by GitHub Search</text>
   </g>
 </svg>
 '''
